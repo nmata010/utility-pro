@@ -175,8 +175,8 @@
     font-size: 13px !important;
   }
   
-  /* Balanced single-page layout */
-  .invoice-container {
+  /* Balanced single-page layout for electricity */
+  .invoice-container:not(.water-invoice) {
     font-size: 13px !important;
     line-height: 1.4 !important;
     min-height: calc(11in - 1.5in) !important;
@@ -304,5 +304,40 @@
   .invoice-container .bg-slate-50 {
     padding: 10px 14px !important;
     margin-bottom: 16px !important;
+  }
+
+  .invoice-container.water-invoice {
+    padding: 0.25in !important;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .water-invoice .mb-8 {
+    margin-bottom: 12px !important;
+  }
+
+  .water-invoice table {
+    margin-bottom: 0 !important;
+  }
+
+  .water-invoice .grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .water-invoice .water-proration-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .water-invoice .water-proration-details > .flex {
+    display: block;
+    margin: 0;
+    text-align: center;
+  }
+
+  .water-invoice .flex.justify-end {
+    margin-top: 0 !important;
   }
 }

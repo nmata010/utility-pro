@@ -25,7 +25,7 @@ export function WaterInvoice({ data, calculation }: WaterInvoiceProps) {
   };
 
   return (
-    <div className="invoice-container bg-white rounded-xl shadow-lg p-8 print-section">
+    <div className="invoice-container water-invoice bg-white rounded-xl shadow-lg p-8 print-section">
       <header className="flex justify-between items-start mb-8 pb-6 border-b-2 border-slate-200">
         <div>
           <h2 className="text-3xl font-bold text-slate-900 mb-2">Water Utility Overage Invoice</h2>
@@ -124,7 +124,7 @@ export function WaterInvoice({ data, calculation }: WaterInvoiceProps) {
       {proration && isValid && (
         <div className="mb-8 bg-blue-50 rounded-lg p-6 border border-blue-200">
           <h4 className="text-lg font-semibold text-slate-800 mb-4 text-center">Proration Calculation</h4>
-          <dl className="space-y-2 text-sm">
+          <dl className="water-proration-details space-y-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-slate-600">Billing Period Days</dt>
               <dd className="font-medium text-slate-800">{proration.totalBillingDays}</dd>
