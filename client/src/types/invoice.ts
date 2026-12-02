@@ -31,6 +31,8 @@ export interface WaterData extends PartyInformation {
   totalSqFt: number;
   tenantSqFt: number;
   billingPeriod: BillingPeriod;
+  isProratedEnabled: boolean;
+  occupancyPeriod: OccupancyPeriod;
 }
 
 export interface ElectricalCalculation {
@@ -51,7 +53,14 @@ export interface WaterCalculation {
   quarterlyAllowance: number;
   totalOverage: number;
   sharePercentage: number;
-  tenantOwes: number;
+  tenantShare: number;
+  tenantOwes: number | null;
+  proration: {
+    totalBillingDays: number;
+    occupancyDays: number;
+    factor: number;
+  } | null;
+  prorationError: string | null;
   isValid: boolean;
 }
 

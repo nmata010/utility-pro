@@ -9,6 +9,8 @@ interface WaterInvoiceProps {
 }
 
 export function WaterInvoice({ data, calculation }: WaterInvoiceProps) {
+  const { proration, tenantShare, tenantOwes, isValid } = calculation;
+
   const handlePrint = () => {
     setTimeout(() => {
       window.print();
@@ -113,17 +115,45 @@ export function WaterInvoice({ data, calculation }: WaterInvoiceProps) {
             </div>
             <div className="flex justify-between pt-2 border-t border-blue-200">
               <span className="font-semibold text-slate-800">Your Portion of Overage:</span>
-              <span className="font-bold text-slate-900">${(calculation.tenantOwes || 0).toFixed(2)}</span>
+              <span className="font-bold text-slate-900">${tenantShare.toFixed(2)}</span>
             </div>
           </div>
         </div>
       </div>
 
+      {proration && isValid && (
+        <div className="mb-8 bg-blue-50 rounded-lg p-6 border border-blue-200">
+          <h4 className="text-lg font-semibold text-slate-800 mb-4 text-center">Proration Calculation</h4>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-slate-600">Billing Period Days</dt>
+              <dd className="font-medium text-slate-800">{proration.totalBillingDays}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-600">Occupied Days</dt>
+              <dd className="font-medium text-slate-800">{proration.occupancyDays}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-600">Proration Factor</dt>
+              <dd className="font-medium text-slate-800">{(proration.factor * 100).toFixed(1)}%</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+
       <div className="flex justify-end mb-8">
         <div className="w-full md:w-1/2 lg:w-1/3 bg-slate-50 rounded-lg p-4">
+          {proration && proration.factor < 1 && isValid && tenantOwes !== null && (
+            <div className="flex justify-between gap-2 py-2 text-sm">
+              <span className="font-medium text-slate-600">Proration Reduction</span>
+              <span className="font-medium text-slate-800">
+                ${(Number(tenantShare.toFixed(2)) - Number(tenantOwes.toFixed(2))).toFixed(2)}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between py-3 border-t-2 border-slate-300">
             <span className="text-xl font-bold text-slate-900">Total Due:</span>
-            <span className="text-xl font-bold text-blue-600">${(calculation.tenantOwes || 0).toFixed(2)}</span>
+            <span className="text-xl font-bold text-blue-600">{tenantOwes === null ? 'Pending dates' : `$${tenantOwes.toFixed(2)}`}</span>
           </div>
         </div>
       </div>
