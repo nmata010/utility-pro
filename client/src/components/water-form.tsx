@@ -1,17 +1,22 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Calculator, Droplets } from 'lucide-react';
-import { WaterData, WaterCalculation, BillingPeriod } from '@/types/invoice';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Calculator, Calendar, Droplets } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+import { WaterData, WaterCalculation } from '@/types/invoice';
 import { PartyInformation } from './party-information';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 
 interface WaterFormProps {
   data: WaterData;
   calculation: WaterCalculation;
-  onUpdate: (field: keyof WaterData, value: string | number | BillingPeriod) => void;
+  onUpdate: <Field extends keyof WaterData>(field: Field, value: WaterData[Field]) => void;
 }
 
 export function WaterForm({ data, calculation, onUpdate }: WaterFormProps) {
+  const { occupancyPeriod } = data;
+  const { proration, prorationError, tenantOwes } = calculation;
+
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-xl shadow-sm p-6">
@@ -62,6 +67,65 @@ export function WaterForm({ data, calculation, onUpdate }: WaterFormProps) {
                 placeholder="Select billing period dates"
               />
             </div>
+
+            <div className="bg-blue-50 rounded-lg p-4 border border-blue-200 space-y-4">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="water-proration-enabled"
+                  checked={data.isProratedEnabled}
+                  onCheckedChange={(checked) => onUpdate('isProratedEnabled', checked === true)}
+                />
+                <Label htmlFor="water-proration-enabled" className="text-sm font-medium text-blue-800 cursor-pointer">
+                  Prorate for partial occupancy
+                </Label>
+              </div>
+
+              {data.isProratedEnabled && (
+                <div className="space-y-4">
+                  <p className="text-xs text-blue-700">
+                    Enter either date or both. A blank date uses the corresponding billing period date.
+                  </p>
+                  <div className="space-y-2">
+                    <Label htmlFor="water-move-in" className="text-sm font-medium text-blue-800">
+                      <Calendar className="h-3 w-3 inline mr-1" />
+                      Tenant Move-in Date
+                    </Label>
+                    <Input
+                      id="water-move-in"
+                      type="date"
+                      value={occupancyPeriod.moveInDate ? format(occupancyPeriod.moveInDate, 'yyyy-MM-dd') : ''}
+                      onChange={(e) => onUpdate('occupancyPeriod', {
+                        ...occupancyPeriod,
+                        moveInDate: e.target.value ? parseISO(e.target.value) : null,
+                      })}
+                      className="text-sm border-blue-300 focus:ring-blue-500 focus:border-blue-500"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="water-move-out" className="text-sm font-medium text-blue-800">
+                      <Calendar className="h-3 w-3 inline mr-1" />
+                      Tenant Move-out Date
+                    </Label>
+                    <Input
+                      id="water-move-out"
+                      type="date"
+                      value={occupancyPeriod.moveOutDate ? format(occupancyPeriod.moveOutDate, 'yyyy-MM-dd') : ''}
+                      onChange={(e) => onUpdate('occupancyPeriod', {
+                        ...occupancyPeriod,
+                        moveOutDate: e.target.value ? parseISO(e.target.value) : null,
+                      })}
+                      className="text-sm border-blue-300 focus:ring-blue-500 focus:border-blue-500"
+                    />
+                  </div>
+                  {prorationError && <p role="status" className="text-sm text-red-700">{prorationError}</p>}
+                  {proration && (
+                    <p className="bg-blue-100 rounded p-3 border border-blue-300 text-sm text-blue-800">
+                      {proration.occupancyDays} of {proration.totalBillingDays} billing days ({(proration.factor * 100).toFixed(1)}%)
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="space-y-6">
@@ -110,7 +174,7 @@ export function WaterForm({ data, calculation, onUpdate }: WaterFormProps) {
                   </div>
                   <div className="flex justify-between border-t border-blue-200 pt-2">
                     <span className="font-medium text-blue-800">Amount Due:</span>
-                    <span className="font-bold text-blue-900">${calculation.tenantOwes.toFixed(2)}</span>
+                    <span className="font-bold text-blue-900">{tenantOwes === null ? 'Pending dates' : `$${tenantOwes.toFixed(2)}`}</span>
                   </div>
                 </div>
               </div>

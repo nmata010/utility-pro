@@ -9,6 +9,7 @@
     "build:server": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
     "start": "vite preview --host 0.0.0.0 --outDir dist/public",
     "check": "tsc",
+    "test": "TZ=America/New_York TSX_TSCONFIG_PATH=tests/tsconfig.json node --import tsx --test tests/*.test.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
